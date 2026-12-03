@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/*
+  Identidad visual de "El Vestuario Deportes".
+  Tailwind v4 genera utilidades a partir de estas variables: bg-brand-500, text-brand-700, etc.
+  Accesibilidad (WCAG AA, texto normal >= 4.5:1):
+  - brand-500 (#EF8800) con texto negro: 8.19:1  -> botones y destacados.
+  - brand-500 con texto blanco: 2.56:1           -> NO usar para texto.
+  - brand-700 (#A35600) sobre blanco: 5.4:1       -> links, precios y texto naranja.
+*/
+@theme {
+  --color-brand-400: #F29315;
+  --color-brand-500: #EF8800;
+  --color-brand-700: #A35600;
+  --color-ink: #111111;
+}
+
+body {
+  @apply bg-white text-ink antialiased;
+}
