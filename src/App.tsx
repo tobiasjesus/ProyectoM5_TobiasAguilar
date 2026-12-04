@@ -1,20 +1,51 @@
-import logo from './assets/logo-vestuario.png'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { MainLayout } from './components/layout/MainLayout'
+import { ProtectedRoute } from './components/routing/ProtectedRoute'
+import { AdminRoute } from './components/routing/AdminRoute'
+import { ComingSoon } from './components/feedback/ComingSoon'
+import { AdminLayout } from './pages/admin/AdminLayout'
+import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
+import { SignupPage } from './pages/SignupPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 
-// Pantalla provisoria del setup: verifica que React 18 + Tailwind + assets funcionan
-// y permite hacer un deploy temprano en Vercel. Se reemplaza por el router en la Etapa 2.
-function App() {
+// Mapa de rutas: la protección se define UNA vez acá (en el router),
+// no dentro de cada página. Los guards usan <Outlet /> para renderizar las rutas hijas.
+export default function App() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-ink p-4 text-center">
-      <img src={logo} alt="El Vestuario Deportes" className="h-24 w-auto" />
-      <p className="text-white">Tienda online en construcción</p>
-      <button
-        type="button"
-        className="rounded-md bg-brand-500 px-5 py-2 font-semibold text-ink hover:bg-brand-400"
-      >
-        Próximamente
-      </button>
-    </main>
+    <Routes>
+      {/* Experiencia de la tienda (customer y visitantes) */}
+      <Route element={<MainLayout />}>
+        {/* Públicas */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/products" element={<ComingSoon title="Catálogo" />} />
+        <Route path="/products/:id" element={<ComingSoon title="Detalle de producto" />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+
+        {/* Requieren sesión (cualquier rol) */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/cart" element={<ComingSoon title="Carrito" />} />
+          <Route path="/checkout" element={<ComingSoon title="Checkout" />} />
+          <Route path="/checkout/success/:orderId" element={<ComingSoon title="Compra confirmada" />} />
+          <Route path="/orders" element={<ComingSoon title="Mis órdenes" />} />
+          <Route path="/orders/:orderId" element={<ComingSoon title="Detalle de orden" />} />
+        </Route>
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+
+      {/* Panel de administración: guard de rol + layout diferenciado */}
+      <Route path="/admin" element={<AdminRoute />}>
+        <Route element={<AdminLayout />}>
+          <Route index element={<Navigate to="products" replace />} />
+          <Route path="products" element={<ComingSoon title="Productos (admin)" />} />
+          <Route path="products/new" element={<ComingSoon title="Nuevo producto" />} />
+          <Route path="products/:id/edit" element={<ComingSoon title="Editar producto" />} />
+          <Route path="orders" element={<ComingSoon title="Órdenes (admin)" />} />
+          <Route path="dashboard" element={<ComingSoon title="Dashboard" />} />
+        </Route>
+      </Route>
+    </Routes>
   )
 }
-
-export default App

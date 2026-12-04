@@ -10,3 +10,24 @@ export interface AppUser {
   displayName: string
   role: UserRole
 }
+
+export const USER_ROLES: readonly UserRole[] = ['customer', 'admin']
+
+// Identidad mínima que entrega Firebase Auth (sin rol). La arma el authService
+// para que el AuthContext no dependa del tipo User del SDK.
+export interface AuthIdentity {
+  uid: string
+  email: string
+  displayName: string | null
+}
+
+// API pública del AuthContext (lo que devuelve useAuth()).
+export interface AuthContextValue {
+  user: AppUser | null
+  loading: boolean // true mientras Firebase verifica la sesión O se resuelve el rol
+  error: string | null // error al cargar el perfil (no los errores de formulario)
+  signup: (email: string, password: string, displayName: string) => Promise<void>
+  login: (email: string, password: string) => Promise<void>
+  loginWithGoogle: () => Promise<void>
+  logout: () => Promise<void>
+}
