@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// Reglas de seguridad de Firestore: el control de acceso REAL.
+// Se ejecutan en los servidores de Google, así que no se pueden saltear desde el navegador.
+// Principio: todo lo que no está permitido explícitamente, está DENEGADO.
+// Este archivo se versiona en el repo y se publica en Firebase Console > Firestore > Reglas.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // El rol se lee del perfil del usuario (users/{uid}). Cuesta 1 lectura extra por consulta.
+    function isAdmin() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // ---------- users/{uid}: perfil + rol ----------
+    match /users/{uid} {
+      // Cada usuario lee SOLO su perfil; el admin puede leer todos.
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+
+      // Alta del propio perfil: solo con su uid, su email real y rol 'customer'.
+      // Nadie puede auto-asignarse 'admin' (el admin se asigna a mano en la consola).
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'customer'
+        && request.resource.data.createdAt == request.time;
+
+      // Nadie modifica perfiles desde la app (en particular, el rol).
+      allow update, delete: if false;
+    }
+
+    // products, orders y reviews se agregan en las etapas siguientes.
+    // Mientras tanto, cualquier otra ruta queda denegada por defecto.
+  }
+}
