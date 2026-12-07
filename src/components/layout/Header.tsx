@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { useCart } from '../../hooks/useCart'
 import logo from '../../assets/logo-vestuario.png'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -12,6 +13,7 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 // la navegación se abre con un botón; desde "md" se muestra siempre en línea.
 export function Header() {
   const { user, loading, logout } = useAuth()
+  const { itemCount } = useCart()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -52,6 +54,17 @@ export function Header() {
             <li>
               <NavLink to="/products" className={navLinkClass} onClick={closeMenu}>
                 Productos
+              </NavLink>
+            </li>
+            <li>
+              {/* Visible también sin sesión: /cart está protegida, así que pide login y después vuelve. */}
+              <NavLink to="/cart" className={navLinkClass} onClick={closeMenu} aria-label={`Carrito, ${itemCount} ${itemCount === 1 ? 'producto' : 'productos'}`}>
+                <span aria-hidden="true">Carrito</span>
+                {itemCount > 0 && (
+                  <span aria-hidden="true" className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-xs font-bold text-ink">
+                    {itemCount}
+                  </span>
+                )}
               </NavLink>
             </li>
             {/* Mostrar el link según el rol es UX, NO seguridad (eso lo hacen AdminRoute y las reglas). */}

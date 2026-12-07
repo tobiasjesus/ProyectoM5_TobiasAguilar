@@ -10,6 +10,7 @@ import { SignupPage } from './pages/SignupPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProductsPage } from './pages/ProductsPage'
 import { ProductDetailPage } from './pages/ProductDetailPage'
+import { CartPage } from './pages/CartPage'
 
 // Mapa de rutas: la protección se define UNA vez acá (en el router),
 // no dentro de cada página. Los guards usan <Outlet /> para renderizar las rutas hijas.
@@ -27,7 +28,7 @@ export default function App() {
 
         {/* Requieren sesión (cualquier rol) */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/cart" element={<ComingSoon title="Carrito" />} />
+          <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<ComingSoon title="Checkout" />} />
           <Route path="/checkout/success/:orderId" element={<ComingSoon title="Compra confirmada" />} />
           <Route path="/orders" element={<ComingSoon title="Mis órdenes" />} />

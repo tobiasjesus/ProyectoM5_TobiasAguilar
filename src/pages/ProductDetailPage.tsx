@@ -10,6 +10,7 @@ import { ProductImage } from '../components/product/ProductImage'
 import { LoadingState } from '../components/feedback/LoadingState'
 import { ErrorState } from '../components/feedback/ErrorState'
 import { EmptyState } from '../components/feedback/EmptyState'
+import { AddToCartButton } from '../components/cart/AddToCartButton'
 
 // Unión discriminada: TypeScript garantiza que "product" solo existe cuando
 // status === 'success' (no hay combinaciones imposibles como loading + product).
@@ -99,7 +100,8 @@ export function ProductDetailPage() {
             {outOfStock ? 'Sin stock' : `Stock disponible: ${product.stock}`}
           </p>
           <p className="whitespace-pre-line leading-relaxed text-neutral-800">{product.description}</p>
-          {/* Etapa 4: botón "Agregar al carrito" */}
+          {/* key: al pasar a otro producto, el botón arranca de cero (sin el "✓ agregado" anterior) */}
+          <AddToCartButton key={product.id} product={product} />
         </div>
       </div>
     </article>
