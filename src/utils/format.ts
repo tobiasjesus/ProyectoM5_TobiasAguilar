@@ -1,7 +1,14 @@
-const priceFormatter = new Intl.NumberFormat('es-AR', {
+// Enteros sin decimales ($ 15.999); si hay centavos, siempre 2 ($ 1.234,50). Nunca se redondea.
+const integerPriceFormatter = new Intl.NumberFormat('es-AR', {
   style: 'currency',
   currency: 'ARS',
   maximumFractionDigits: 0,
+})
+const decimalPriceFormatter = new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
 })
 
 const dateFormatter = new Intl.DateTimeFormat('es-AR', {
@@ -10,7 +17,7 @@ const dateFormatter = new Intl.DateTimeFormat('es-AR', {
 })
 
 export function formatPrice(value: number): string {
-  return priceFormatter.format(value)
+  return Number.isInteger(value) ? integerPriceFormatter.format(value) : decimalPriceFormatter.format(value)
 }
 
 export function formatDate(value: Date): string {

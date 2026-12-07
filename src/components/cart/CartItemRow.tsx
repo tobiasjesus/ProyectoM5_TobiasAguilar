@@ -16,7 +16,7 @@ export function CartItemRow({ item, onQuantityChange, onRemove }: CartItemRowPro
   return (
     <li className="flex gap-4 border-b border-neutral-200 py-4 last:border-b-0">
       <Link to={`/products/${product.id}`} className="w-20 shrink-0 sm:w-24">
-        <ProductImage imageUrl={product.imageUrl} name={product.name} categoryId={product.categoryId} className="rounded-md" />
+        <ProductImage imageUrl={product.imageUrl} name={product.name} categoryId={product.categoryId} compact className="rounded-md" />
       </Link>
       <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">

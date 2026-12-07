@@ -45,7 +45,7 @@ function ProductRow({ product, onDeleted }: { product: Product; onDeleted: (name
     <tr className="border-t border-neutral-200 align-middle">
       <td className="px-3 py-2">
         <div className="w-12">
-          <ProductImage imageUrl={product.imageUrl} name={product.name} categoryId={product.categoryId} className="rounded" />
+          <ProductImage imageUrl={product.imageUrl} name={product.name} categoryId={product.categoryId} compact className="rounded" />
         </div>
       </td>
       <th scope="row" className="px-3 py-2 text-left font-semibold">
