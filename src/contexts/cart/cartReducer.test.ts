@@ -105,6 +105,33 @@ describe('cartReducer', () => {
   })
 })
 
+describe('SYNC_PRODUCTS (revalidación en el checkout)', () => {
+  it('actualiza precios, ajusta cantidades al stock y quita borrados o sin stock', () => {
+    const state = stateWith(
+      productFixture({ id: 'precio', price: 100 }),
+      productFixture({ id: 'stock', price: 100, stock: 5 }),
+      productFixture({ id: 'stock', price: 100, stock: 5 }),
+      productFixture({ id: 'agotado' }),
+      productFixture({ id: 'borrado' }),
+    )
+    const next = cartReducer(state, {
+      type: 'SYNC_PRODUCTS',
+      payload: {
+        products: [
+          productFixture({ id: 'precio', price: 150 }),
+          productFixture({ id: 'stock', price: 100, stock: 1 }),
+          productFixture({ id: 'agotado', stock: 0 }),
+        ],
+      },
+    })
+    expect(next.items.map((i) => [i.product.id, i.quantity])).toEqual([
+      ['precio', 1],
+      ['stock', 1],
+    ])
+    expect(next.total).toBe(250)
+  })
+})
+
 describe('calculateTotal', () => {
   it('suma varios productos y redondea los decimales de punto flotante', () => {
     const state = stateWith(productFixture({ id: 'a', price: 0.1 }), productFixture({ id: 'b', price: 0.2 }))
