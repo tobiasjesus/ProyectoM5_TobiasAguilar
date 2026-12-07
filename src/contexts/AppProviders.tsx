@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthProvider'
+import { ProductsProvider } from './products/ProductsProvider'
 
 // Composición de providers en un solo lugar (evita el "provider hell" en main.tsx).
 // El ORDEN importa: un provider debe estar por encima de todo lo que lo consume.
@@ -11,7 +12,9 @@ import { AuthProvider } from './auth/AuthProvider'
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <BrowserRouter>
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider>
+        <ProductsProvider>{children}</ProductsProvider>
+      </AuthProvider>
     </BrowserRouter>
   )
 }

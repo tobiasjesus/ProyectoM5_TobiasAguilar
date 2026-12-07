@@ -8,6 +8,8 @@ import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { SignupPage } from './pages/SignupPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { ProductsPage } from './pages/ProductsPage'
+import { ProductDetailPage } from './pages/ProductDetailPage'
 
 // Mapa de rutas: la protección se define UNA vez acá (en el router),
 // no dentro de cada página. Los guards usan <Outlet /> para renderizar las rutas hijas.
@@ -18,8 +20,8 @@ export default function App() {
       <Route element={<MainLayout />}>
         {/* Públicas */}
         <Route path="/" element={<HomePage />} />
-        <Route path="/products" element={<ComingSoon title="Catálogo" />} />
-        <Route path="/products/:id" element={<ComingSoon title="Detalle de producto" />} />
+        <Route path="/products" element={<ProductsPage />} />
+        <Route path="/products/:id" element={<ProductDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
 

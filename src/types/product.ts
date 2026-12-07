@@ -20,3 +20,25 @@ export interface Product {
 // Datos que carga el admin en el formulario: sin id ni fechas,
 // porque esos valores los generan Firestore y serverTimestamp().
 export type ProductInput = Omit<Product, 'id' | 'createdAt' | 'updatedAt'>
+
+// Parámetros de consulta del catálogo. Cada cambio = catálogo nuevo (se resetea la paginación).
+export interface ProductQueryParams {
+  categoryId?: CategoryId
+  searchPrefix?: string // ya normalizado en minúsculas, mínimo 2 caracteres
+  pageSize?: number
+}
+
+// Punto de corte de la paginación. En vez de exponer el DocumentSnapshot del SDK
+// (que haría que el context dependa de Firestore), guardamos los valores por los que
+// se ordena: nameLower + id. El id desempata productos con el mismo nombre,
+// así no se saltean ni se repiten resultados entre páginas.
+export interface ProductCursor {
+  nameLower: string
+  id: string
+}
+
+export interface ProductPage {
+  products: Product[]
+  cursor: ProductCursor | null // null si la página vino vacía
+  hasMore: boolean
+}

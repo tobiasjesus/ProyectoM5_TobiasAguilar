@@ -37,7 +37,32 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // products, orders y reviews se agregan en las etapas siguientes.
+    // ---------- products/{productId}: catálogo ----------
+    function isValidProduct(data) {
+      return data.keys().hasOnly(['name', 'nameLower', 'description', 'price', 'categoryId', 'stock', 'imageUrl', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() > 0
+        && data.nameLower == data.name.lower()          // campo auxiliar de búsqueda siempre coherente
+        && data.description is string
+        && data.price is number && data.price > 0
+        && data.stock is int && data.stock >= 0
+        && data.categoryId in ['remeras', 'buzos-camperas', 'pantalones-shorts', 'calzado', 'accesorios']
+        && (!('imageUrl' in data) || data.imageUrl is string);
+    }
+
+    match /products/{productId} {
+      // El catálogo es público (también para visitantes sin cuenta).
+      allow read: if true;
+      // Solo un admin escribe, y con datos válidos. Las fechas las pone el servidor.
+      allow create: if isAdmin() && isValidProduct(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() && isValidProduct(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // orders y reviews se agregan en las etapas siguientes.
     // Mientras tanto, cualquier otra ruta queda denegada por defecto.
   }
 }
