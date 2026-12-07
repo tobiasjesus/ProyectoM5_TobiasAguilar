@@ -62,7 +62,50 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // orders y reviews se agregan en las etapas siguientes.
-    // Mientras tanto, cualquier otra ruta queda denegada por defecto.
+    // ---------- orders/{orderId}: compras ----------
+    // Máquina de estados (la misma tabla que ORDER_STATUS_TRANSITIONS en src/types/order.ts).
+    function isValidTransition(from, to) {
+      return (from == 'pending' && to in ['processing', 'cancelled'])
+        || (from == 'processing' && to in ['completed', 'cancelled']);
+    }
+
+    match /orders/{orderId} {
+      // get: el dueño o el admin. "resource == null" permite preguntar si una orden EXISTE
+      // (lo usa el checkout para no duplicar en un reintento); no expone datos de nadie.
+      allow get: if isSignedIn()
+        && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
+
+      // list: la consulta DEBE filtrar por el propio userId (si no, se rechaza entera).
+      // El admin puede listar todas.
+      allow list: if isSignedIn()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      // create: solo para uno mismo, siempre 'pending', con ítems y fechas del servidor.
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['userId', 'userEmail', 'items', 'total', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['userId', 'userEmail', 'items', 'total', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userEmail == request.auth.token.email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 50
+        && request.resource.data.total is number
+        && request.resource.data.total > 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      // update: solo el admin, solo status + updatedAt, y solo transiciones válidas.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && isValidTransition(resource.data.status, request.resource.data.status)
+        && request.resource.data.updatedAt == request.time;
+
+      // Las órdenes nunca se borran (historial y auditoría).
+      allow delete: if false;
+    }
+
+    // reviews se agrega en la etapa de extra credits.
+    // Cualquier otra ruta queda denegada por defecto.
   }
 }
