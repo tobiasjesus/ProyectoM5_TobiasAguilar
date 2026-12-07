@@ -6,5 +6,6 @@ import { cleanup } from '@testing-library/react'
 
 afterEach(() => {
   cleanup() // desmonta lo renderizado
-  localStorage.clear() // cada test arranca con el storage vacío
+  // cada test arranca con el storage vacío (los tests de la API corren en Node, sin localStorage)
+  if (typeof localStorage !== 'undefined') localStorage.clear()
 })
