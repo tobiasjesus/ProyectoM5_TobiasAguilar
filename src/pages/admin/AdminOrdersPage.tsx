@@ -73,7 +73,7 @@ export function AdminOrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const raw = searchParams.get('status')
   const filter: OrderStatus | undefined = isOrderStatus(raw) ? raw : undefined
-  const state = useAdminOrders(filter)
+  const { state, retry } = useAdminOrders(filter)
   const [actionError, setActionError] = useState<string | null>(null)
 
   function selectFilter(next: OrderStatus | undefined) {
@@ -112,7 +112,7 @@ export function AdminOrdersPage() {
 
       {state.status === 'loading' && <LoadingState message="Cargando órdenes…" />}
       {state.status === 'error' && (
-        <ErrorState message={getFirestoreErrorMessage(state.error, 'No pudimos cargar las órdenes.')} />
+        <ErrorState message={getFirestoreErrorMessage(state.error, 'No pudimos cargar las órdenes.')} onRetry={retry} />
       )}
       {state.status === 'success' && state.orders.length === 0 && (
         <EmptyState title={filter ? `No hay órdenes "${ORDER_STATUS_LABELS[filter]}"` : 'Todavía no hay órdenes'} />

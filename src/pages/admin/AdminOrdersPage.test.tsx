@@ -7,10 +7,12 @@ import type { Order, OrderStatus } from '../../types/order'
 
 // onSnapshot simulado: guardamos el callback para poder "empujar" datos como lo haría Firestore.
 let emit: (orders: Order[]) => void = () => {}
+let emitError: (error: unknown) => void = () => {}
 const pushOrders = (orders: Order[]) => act(() => emit(orders))
 vi.mock('../../services/orderService', () => ({
-  subscribeToOrders: vi.fn((_status: OrderStatus | undefined, onNext: (orders: Order[]) => void) => {
+  subscribeToOrders: vi.fn((_status: OrderStatus | undefined, onNext: (orders: Order[]) => void, onError: (e: unknown) => void) => {
     emit = onNext
+    emitError = onError
     return vi.fn() // función de desuscripción
   }),
   updateOrderStatus: vi.fn(),
@@ -89,6 +91,16 @@ describe('<AdminOrdersPage />', () => {
   it('el filtro de la URL se pasa a la consulta', () => {
     renderPage('/admin/orders?status=processing')
     expect(subscribeToOrders).toHaveBeenCalledWith('processing', expect.any(Function), expect.any(Function))
+  })
+
+  it('si la suscripción falla, "Reintentar" abre una nueva', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    act(() => emitError({ code: 'failed-precondition' }))
+
+    await user.click(await screen.findByRole('button', { name: 'Reintentar' }))
+
+    expect(subscribeToOrders).toHaveBeenCalledTimes(2)
   })
 
   it('si falla el cambio de estado muestra el error', async () => {
