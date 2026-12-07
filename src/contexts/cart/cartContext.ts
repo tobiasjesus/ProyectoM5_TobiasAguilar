@@ -10,6 +10,7 @@ export interface CartContextValue {
   removeItem: (productId: string) => void
   updateQuantity: (productId: string, quantity: number) => void
   clearCart: () => void
+  syncProducts: (products: Product[]) => void
   getQuantity: (productId: string) => number
 }
 

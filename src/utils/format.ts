@@ -16,3 +16,8 @@ export function formatPrice(value: number): string {
 export function formatDate(value: Date): string {
   return dateFormatter.format(value)
 }
+
+// Número corto y legible para mostrar (el id completo de Firestore tiene 20 caracteres).
+export function formatOrderNumber(orderId: string): string {
+  return `#${orderId.slice(0, 8).toUpperCase()}`
+}

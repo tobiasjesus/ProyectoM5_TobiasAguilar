@@ -57,6 +57,16 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       )
     }
 
+    case 'SYNC_PRODUCTS': {
+      const fresh = new Map(action.payload.products.map((p) => [p.id, p]))
+      const items = state.items.flatMap((item) => {
+        const product = fresh.get(item.product.id)
+        if (!product || product.stock <= 0) return [] // borrado o sin stock: se quita
+        return [{ ...item, product, quantity: Math.min(item.quantity, product.stock) }]
+      })
+      return withTotal(items)
+    }
+
     case 'CLEAR_CART':
       return state.items.length === 0 ? state : initialCartState
 

@@ -19,3 +19,6 @@ export type CartAction =
   | { type: 'REMOVE_ITEM'; payload: { productId: string } }
   | { type: 'UPDATE_QUANTITY'; payload: { productId: string; quantity: number } }
   | { type: 'CLEAR_CART' }
+  // Reemplaza los productos del carrito por su versión actual de Firestore (checkout):
+  // actualiza precio/stock, ajusta cantidades y quita los que ya no existen o no tienen stock.
+  | { type: 'SYNC_PRODUCTS'; payload: { products: Product[] } }

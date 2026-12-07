@@ -38,6 +38,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [],
   )
   const clearCart = useCallback(() => dispatch({ type: 'CLEAR_CART' }), [])
+  const syncProducts = useCallback(
+    (products: Product[]) => dispatch({ type: 'SYNC_PRODUCTS', payload: { products } }),
+    [],
+  )
 
   const value = useMemo<CartContextValue>(() => {
     const getQuantity = (productId: string) =>
@@ -50,9 +54,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeItem,
       updateQuantity,
       clearCart,
+      syncProducts,
       getQuantity,
     }
-  }, [state, addItem, removeItem, updateQuantity, clearCart])
+  }, [state, addItem, removeItem, updateQuantity, clearCart, syncProducts])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

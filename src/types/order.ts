@@ -1,6 +1,26 @@
-// Estados definidos por la consigna (las lectures usan otros; se eligieron estos).
+// Estados definidos por la consigna. El array "as const" es la fuente de verdad del tipo.
 export const ORDER_STATUSES = ['pending', 'processing', 'completed', 'cancelled'] as const
 export type OrderStatus = (typeof ORDER_STATUSES)[number]
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  pending: 'Pendiente',
+  processing: 'En preparación',
+  completed: 'Completada',
+  cancelled: 'Cancelada',
+}
+
+// Máquina de estados: desde cada estado, a cuáles se puede pasar.
+// "completed" y "cancelled" son finales. Las reglas de Firestore aplican la misma tabla.
+export const ORDER_STATUS_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
+  pending: ['processing', 'cancelled'],
+  processing: ['completed', 'cancelled'],
+  completed: [],
+  cancelled: [],
+}
+
+export function isOrderStatus(value: unknown): value is OrderStatus {
+  return typeof value === 'string' && (ORDER_STATUSES as readonly string[]).includes(value)
+}
 
 // "Foto" del producto en el momento de la compra (desnormalización):
 // si el producto cambia de precio o se borra, el historial de la orden no cambia.
@@ -19,5 +39,5 @@ export interface Order {
   total: number // = suma de priceAtPurchase * quantity
   status: OrderStatus
   createdAt: Date // serverTimestamp() al crear
-  updatedAt?: Date // se completa cuando el admin cambia el estado
+  updatedAt: Date // serverTimestamp() al crear y en cada cambio de estado
 }

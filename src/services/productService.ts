@@ -59,3 +59,11 @@ export async function getProductById(id: string): Promise<Product | null> {
   const snapshot = await getDoc(doc(productsRef, id))
   return snapshot.exists() ? snapshot.data() : null
 }
+
+// Versión ACTUAL de varios productos (checkout: revalidar precio y stock del carrito).
+// Devuelve null para los que ya no existen.
+export async function getProductsByIds(ids: string[]): Promise<Map<string, Product | null>> {
+  const unique = [...new Set(ids)]
+  const products = await Promise.all(unique.map((id) => getProductById(id)))
+  return new Map(unique.map((id, i) => [id, products[i]]))
+}
