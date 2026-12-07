@@ -1,9 +1,10 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { MainLayout } from './components/layout/MainLayout'
 import { ProtectedRoute } from './components/routing/ProtectedRoute'
 import { AdminRoute } from './components/routing/AdminRoute'
 import { ComingSoon } from './components/feedback/ComingSoon'
-import { AdminLayout } from './pages/admin/AdminLayout'
+import { LoadingState } from './components/feedback/LoadingState'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { SignupPage } from './pages/SignupPage'
@@ -15,6 +16,20 @@ import { CheckoutPage } from './pages/CheckoutPage'
 import { CheckoutSuccessPage } from './pages/CheckoutSuccessPage'
 import { OrdersPage } from './pages/OrdersPage'
 import { OrderDetailPage } from './pages/OrderDetailPage'
+
+// Code splitting: el panel admin se descarga SOLO cuando un admin entra a /admin.
+// Un cliente nunca baja ese código (bundle inicial más chico). lazy() espera un
+// export default, por eso se adapta el export con nombre.
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })))
+const AdminProductsPage = lazy(() =>
+  import('./pages/admin/AdminProductsPage').then((m) => ({ default: m.AdminProductsPage })),
+)
+const AdminProductNewPage = lazy(() =>
+  import('./pages/admin/AdminProductNewPage').then((m) => ({ default: m.AdminProductNewPage })),
+)
+const AdminProductEditPage = lazy(() =>
+  import('./pages/admin/AdminProductEditPage').then((m) => ({ default: m.AdminProductEditPage })),
+)
 
 // Mapa de rutas: la protección se define UNA vez acá (en el router),
 // no dentro de cada página. Los guards usan <Outlet /> para renderizar las rutas hijas.
@@ -44,11 +59,17 @@ export default function App() {
 
       {/* Panel de administración: guard de rol + layout diferenciado */}
       <Route path="/admin" element={<AdminRoute />}>
-        <Route element={<AdminLayout />}>
+        <Route
+          element={
+            <Suspense fallback={<LoadingState message="Cargando panel…" fullScreen />}>
+              <AdminLayout />
+            </Suspense>
+          }
+        >
           <Route index element={<Navigate to="products" replace />} />
-          <Route path="products" element={<ComingSoon title="Productos (admin)" />} />
-          <Route path="products/new" element={<ComingSoon title="Nuevo producto" />} />
-          <Route path="products/:id/edit" element={<ComingSoon title="Editar producto" />} />
+          <Route path="products" element={<AdminProductsPage />} />
+          <Route path="products/new" element={<AdminProductNewPage />} />
+          <Route path="products/:id/edit" element={<AdminProductEditPage />} />
           <Route path="orders" element={<ComingSoon title="Órdenes (admin)" />} />
           <Route path="dashboard" element={<ComingSoon title="Dashboard" />} />
         </Route>

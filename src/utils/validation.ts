@@ -43,3 +43,40 @@ export function validateSignup(values: SignupValues): FieldErrors<keyof SignupVa
 export function hasErrors(errors: Record<string, string | undefined>): boolean {
   return Object.values(errors).some(Boolean)
 }
+
+// ---------- Producto (formulario del admin) ----------
+// Los números se manejan como TEXTO en el formulario (lo que escribe el usuario)
+// y se convierten recién al guardar.
+export interface ProductFormValues {
+  name: string
+  description: string
+  price: string
+  stock: string
+  categoryId: string
+}
+
+export function validateProduct(values: ProductFormValues): FieldErrors<keyof ProductFormValues> {
+  const errors: FieldErrors<keyof ProductFormValues> = {}
+  const name = values.name.trim()
+  if (name.length < 3 || name.length > 80) errors.name = 'El nombre debe tener entre 3 y 80 caracteres.'
+
+  const description = values.description.trim()
+  if (description.length < 10 || description.length > 500) {
+    errors.description = 'La descripción debe tener entre 10 y 500 caracteres.'
+  }
+
+  const price = Number(values.price)
+  if (values.price.trim() === '' || !Number.isFinite(price) || price <= 0) {
+    errors.price = 'Ingresá un precio mayor a 0.'
+  } else if (!/^\d+(\.\d{1,2})?$/.test(values.price.trim())) {
+    errors.price = 'Usá números con hasta 2 decimales (ej: 15999.90).'
+  }
+
+  const stock = Number(values.stock)
+  if (values.stock.trim() === '' || !Number.isInteger(stock) || stock < 0) {
+    errors.stock = 'El stock debe ser un número entero mayor o igual a 0.'
+  }
+
+  if (!values.categoryId) errors.categoryId = 'Elegí una categoría.'
+  return errors
+}

@@ -1,5 +1,8 @@
 import {
+  addDoc,
   collection,
+  deleteDoc,
+  deleteField,
   doc,
   documentId,
   getDoc,
@@ -8,12 +11,14 @@ import {
   orderBy,
   query,
   startAfter,
+  serverTimestamp,
+  updateDoc,
   where,
   type QueryConstraint,
 } from 'firebase/firestore'
 import { db } from './firebase'
 import { productConverter } from './converters/productConverter'
-import type { Product, ProductCursor, ProductPage, ProductQueryParams } from '../types/product'
+import type { Product, ProductCursor, ProductInput, ProductPage, ProductQueryParams } from '../types/product'
 
 export const DEFAULT_PAGE_SIZE = 12
 
@@ -66,4 +71,43 @@ export async function getProductsByIds(ids: string[]): Promise<Map<string, Produ
   const unique = [...new Set(ids)]
   const products = await Promise.all(unique.map((id) => getProductById(id)))
   return new Map(unique.map((id, i) => [id, products[i]]))
+}
+
+// ---------- Escritura (solo admin: lo exigen las reglas de Firestore) ----------
+// Se escribe sin converter porque las fechas son serverTimestamp() (las pone el servidor).
+const productsCollection = collection(db, 'products')
+
+function toWritableFields(input: ProductInput) {
+  return {
+    name: input.name.trim(),
+    nameLower: input.name.trim().toLowerCase(), // campo auxiliar para la búsqueda por prefijo
+    description: input.description.trim(),
+    price: input.price,
+    categoryId: input.categoryId,
+    stock: input.stock,
+  }
+}
+
+export async function createProduct(input: ProductInput): Promise<string> {
+  const ref = await addDoc(productsCollection, {
+    ...toWritableFields(input),
+    ...(input.imageUrl ? { imageUrl: input.imageUrl } : {}),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  })
+  return ref.id
+}
+
+// createdAt NO se toca (las reglas verifican que no cambie). Sin imagen → se borra el campo.
+export async function updateProduct(id: string, input: ProductInput): Promise<void> {
+  await updateDoc(doc(productsCollection, id), {
+    ...toWritableFields(input),
+    imageUrl: input.imageUrl ? input.imageUrl : deleteField(),
+    updatedAt: serverTimestamp(),
+  })
+}
+
+// Las órdenes guardan su propia "foto" del producto: borrarlo no rompe el historial.
+export async function deleteProduct(id: string): Promise<void> {
+  await deleteDoc(doc(productsCollection, id))
 }

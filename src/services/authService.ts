@@ -48,3 +48,11 @@ export async function loginWithGooglePopup(): Promise<void> {
 export async function logoutUser(): Promise<void> {
   await signOut(auth)
 }
+
+// ID token (JWT) del usuario actual: se manda a /api/presign para que el servidor
+// verifique quién pide la subida. Firebase lo renueva solo cuando vence (1 hora).
+export async function getCurrentIdToken(): Promise<string> {
+  const user = auth.currentUser
+  if (!user) throw new Error('Necesitás iniciar sesión.')
+  return user.getIdToken()
+}

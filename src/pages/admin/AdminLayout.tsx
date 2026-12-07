@@ -1,4 +1,6 @@
+import { Suspense } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { LoadingState } from '../../components/feedback/LoadingState'
 import { useAuth } from '../../hooks/useAuth'
 import logo from '../../assets/logo-vestuario.png'
 
@@ -68,7 +70,10 @@ export function AdminLayout() {
       </aside>
 
       <main className="flex-1 p-4 md:p-8">
-        <Outlet />
+        {/* Suspense interno: al cambiar de sección solo "carga" el contenido, la barra queda fija */}
+        <Suspense fallback={<LoadingState message="Cargando…" />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   )
