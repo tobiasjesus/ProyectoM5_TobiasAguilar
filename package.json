@@ -12,7 +12,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1185.0",
+    "@aws-sdk/s3-request-presigner": "^3.1185.0",
     "firebase": "^13.4.0",
+    "jose": "^6.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.7"
@@ -26,6 +29,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
+    "@vercel/node": "^37.0.0",
     "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "^31.0.1",
     "oxlint": "^1.94.0",
