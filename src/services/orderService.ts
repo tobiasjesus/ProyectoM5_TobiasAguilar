@@ -4,17 +4,20 @@ import {
   getDoc,
   getDocs,
   limit,
+  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
   where,
+  type QueryConstraint,
 } from 'firebase/firestore'
 import { db } from './firebase'
 import { orderConverter } from './converters/orderConverter'
 import { calculateOrderTotal } from '../utils/checkout'
 import type { AppUser } from '../types/auth'
-import type { Order, OrderItemSnapshot } from '../types/order'
+import type { Order, OrderItemSnapshot, OrderStatus } from '../types/order'
 
 const ordersCollection = collection(db, 'orders')
 const ordersRef = ordersCollection.withConverter(orderConverter)
@@ -73,4 +76,31 @@ export async function getOrdersByUser(uid: string): Promise<Order[]> {
 export async function getOrderById(orderId: string): Promise<Order | null> {
   const snapshot = await getDoc(doc(ordersRef, orderId))
   return snapshot.exists() ? snapshot.data() : null
+}
+
+// ---------- Admin ----------
+// Suscripción EN TIEMPO REAL (onSnapshot): el panel se actualiza solo cuando entra una
+// orden nueva o cambia un estado, sin recargar. Devuelve la función para desuscribirse
+// (el useEffect la usa como cleanup y así no quedan listeners abiertos).
+// Sin filtro: orderBy(createdAt desc). Con filtro: where(status) + orderBy(createdAt desc)
+// → índice compuesto orders (status ASC, createdAt DESC).
+export function subscribeToOrders(
+  status: OrderStatus | undefined,
+  onNext: (orders: Order[]) => void,
+  onError: (error: unknown) => void,
+): () => void {
+  const constraints: QueryConstraint[] = []
+  if (status) constraints.push(where('status', '==', status))
+  constraints.push(orderBy('createdAt', 'desc'), limit(100))
+  return onSnapshot(
+    query(ordersRef, ...constraints),
+    (snapshot) => onNext(snapshot.docs.map((d) => d.data())),
+    onError,
+  )
+}
+
+// Solo cambia status + updatedAt (las reglas rechazan cualquier otro campo
+// y las transiciones inválidas, aunque alguien saltee la UI).
+export async function updateOrderStatus(orderId: string, next: OrderStatus): Promise<void> {
+  await updateDoc(doc(ordersCollection, orderId), { status: next, updatedAt: serverTimestamp() })
 }

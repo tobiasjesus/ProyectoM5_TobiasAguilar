@@ -30,6 +30,7 @@ const AdminProductNewPage = lazy(() =>
 const AdminProductEditPage = lazy(() =>
   import('./pages/admin/AdminProductEditPage').then((m) => ({ default: m.AdminProductEditPage })),
 )
+const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage').then((m) => ({ default: m.AdminOrdersPage })))
 
 // Mapa de rutas: la protección se define UNA vez acá (en el router),
 // no dentro de cada página. Los guards usan <Outlet /> para renderizar las rutas hijas.
@@ -70,7 +71,7 @@ export default function App() {
           <Route path="products" element={<AdminProductsPage />} />
           <Route path="products/new" element={<AdminProductNewPage />} />
           <Route path="products/:id/edit" element={<AdminProductEditPage />} />
-          <Route path="orders" element={<ComingSoon title="Órdenes (admin)" />} />
+          <Route path="orders" element={<AdminOrdersPage />} />
           <Route path="dashboard" element={<ComingSoon title="Dashboard" />} />
         </Route>
       </Route>
