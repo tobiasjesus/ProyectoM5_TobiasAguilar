@@ -107,3 +107,10 @@ export function subscribeToOrders(
 export async function updateOrderStatus(orderId: string, next: OrderStatus): Promise<void> {
   await updateDoc(doc(ordersCollection, orderId), { status: next, updatedAt: serverTimestamp() })
 }
+
+// Dashboard (admin): últimas órdenes para calcular métricas. Lectura única (no hace falta
+// tiempo real para estadísticas). Solo el admin puede listar todas (reglas).
+export async function getOrdersForDashboard(max = 500): Promise<Order[]> {
+  const snapshot = await getDocs(query(ordersRef, orderBy('createdAt', 'desc'), limit(max)))
+  return snapshot.docs.map((d) => d.data())
+}

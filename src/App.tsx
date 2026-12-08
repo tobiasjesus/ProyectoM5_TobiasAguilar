@@ -3,7 +3,6 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { MainLayout } from './components/layout/MainLayout'
 import { ProtectedRoute } from './components/routing/ProtectedRoute'
 import { AdminRoute } from './components/routing/AdminRoute'
-import { ComingSoon } from './components/feedback/ComingSoon'
 import { LoadingState } from './components/feedback/LoadingState'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
@@ -31,6 +30,9 @@ const AdminProductEditPage = lazy(() =>
   import('./pages/admin/AdminProductEditPage').then((m) => ({ default: m.AdminProductEditPage })),
 )
 const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage').then((m) => ({ default: m.AdminOrdersPage })))
+const AdminDashboardPage = lazy(() =>
+  import('./pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
+)
 
 // Mapa de rutas: la protección se define UNA vez acá (en el router),
 // no dentro de cada página. Los guards usan <Outlet /> para renderizar las rutas hijas.
@@ -72,7 +74,7 @@ export default function App() {
           <Route path="products/new" element={<AdminProductNewPage />} />
           <Route path="products/:id/edit" element={<AdminProductEditPage />} />
           <Route path="orders" element={<AdminOrdersPage />} />
-          <Route path="dashboard" element={<ComingSoon title="Dashboard" />} />
+          <Route path="dashboard" element={<AdminDashboardPage />} />
         </Route>
       </Route>
     </Routes>
