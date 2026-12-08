@@ -36,6 +36,9 @@ export interface Order {
   userId: string // dueño de la orden (lo usan las queries y las reglas de seguridad)
   userEmail: string // para que el admin identifique al cliente sin consultar users/
   items: OrderItemSnapshot[] // nunca vacío
+  // Ids planos de los productos (órdenes creadas desde EC3). Las reglas de reviews lo usan
+  // como prueba de compra; las órdenes viejas no lo tienen.
+  productIds?: string[]
   total: number // = suma de priceAtPurchase * quantity
   status: OrderStatus
   createdAt: Date // serverTimestamp() al crear

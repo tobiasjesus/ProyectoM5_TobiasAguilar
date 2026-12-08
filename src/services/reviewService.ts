@@ -18,6 +18,7 @@ import { db } from './firebase'
 import { reviewConverter } from './converters/reviewConverter'
 import { getOrdersByUser } from './orderService'
 import type { AppUser } from '../types/auth'
+import type { Order } from '../types/order'
 import type { Rating, Review, ReviewsContext, ReviewSummary } from '../types/review'
 
 const reviewsCollection = (productId: string) => collection(db, 'products', productId, 'reviews')
@@ -45,12 +46,14 @@ async function getMyReview(productId: string, uid: string): Promise<Review | nul
 }
 
 // Busca una orden del usuario (no cancelada) que incluya el producto: es la "prueba de compra"
-// que exigen las reglas para crear la reseña.
+// que exigen las reglas para crear la reseña. Se usa el MISMO criterio que las reglas
+// (productIds), para no mostrar un formulario que después Firestore rechazaría.
+export function findPurchaseOrder(orders: Order[], productId: string): Order | undefined {
+  return orders.find((o) => o.status !== 'cancelled' && (o.productIds ?? []).includes(productId))
+}
+
 async function findPurchaseOrderId(productId: string, uid: string): Promise<string | null> {
-  const orders = await getOrdersByUser(uid)
-  const order = orders.find(
-    (o) => o.status !== 'cancelled' && o.items.some((item) => item.productId === productId),
-  )
+  const order = findPurchaseOrder(await getOrdersByUser(uid), productId)
   return order?.id ?? null
 }
 

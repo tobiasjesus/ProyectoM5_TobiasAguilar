@@ -46,6 +46,9 @@ export const orderConverter: FirestoreDataConverter<Order> = {
       userId: data.userId,
       userEmail: data.userEmail,
       items: data.items,
+      ...(Array.isArray(data.productIds) && data.productIds.every((id: unknown) => typeof id === 'string')
+        ? { productIds: data.productIds as string[] }
+        : {}),
       total: data.total,
       status: data.status,
       createdAt: data.createdAt.toDate(),
