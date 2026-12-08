@@ -43,7 +43,7 @@ function OrderRow({ order, onError }: { order: Order; onError: (message: string)
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
             aria-controls={detailId}
-            className="font-semibold hover:text-brand-700 hover:underline"
+            className="whitespace-nowrap font-semibold hover:text-brand-700 hover:underline"
           >
             <span aria-hidden="true">{expanded ? '▾' : '▸'}</span> {number}
           </button>
