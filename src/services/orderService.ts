@@ -54,6 +54,9 @@ export async function createOrder({ orderId, user, items }: CreateOrderInput): P
     userId: user.uid,
     userEmail: user.email,
     items,
+    // Lista plana de ids: las reglas de reviews la usan para verificar que el usuario
+    // compró el producto (las reglas no pueden recorrer la lista de objetos "items").
+    productIds: items.map((item) => item.productId),
     total,
     status: 'pending',
     createdAt: serverTimestamp(),

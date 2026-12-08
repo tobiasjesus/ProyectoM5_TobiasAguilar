@@ -11,6 +11,7 @@ import { LoadingState } from '../components/feedback/LoadingState'
 import { ErrorState } from '../components/feedback/ErrorState'
 import { EmptyState } from '../components/feedback/EmptyState'
 import { AddToCartButton } from '../components/cart/AddToCartButton'
+import { ProductReviews } from '../components/review/ProductReviews'
 
 // Unión discriminada: TypeScript garantiza que "product" solo existe cuando
 // status === 'success' (no hay combinaciones imposibles como loading + product).
@@ -104,6 +105,7 @@ export function ProductDetailPage() {
           <AddToCartButton key={product.id} product={product} />
         </div>
       </div>
+      <ProductReviews productId={product.id} />
     </article>
   )
 }

@@ -80,3 +80,19 @@ export function validateProduct(values: ProductFormValues): FieldErrors<keyof Pr
   if (!values.categoryId) errors.categoryId = 'Elegí una categoría.'
   return errors
 }
+
+// ---------- Reseña ----------
+export interface ReviewFormValues {
+  rating: number // 0 = todavía no eligió
+  comment: string
+}
+
+export function validateReview(values: ReviewFormValues): FieldErrors<keyof ReviewFormValues> {
+  const errors: FieldErrors<keyof ReviewFormValues> = {}
+  if (!Number.isInteger(values.rating) || values.rating < 1 || values.rating > 5) {
+    errors.rating = 'Elegí una puntuación de 1 a 5 estrellas.'
+  }
+  const comment = values.comment.trim()
+  if (comment.length < 3 || comment.length > 500) errors.comment = 'El comentario debe tener entre 3 y 500 caracteres.'
+  return errors
+}
