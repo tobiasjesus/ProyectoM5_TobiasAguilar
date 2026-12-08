@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { validateProduct, type ProductFormValues } from './validation'
+import { validateProduct, validateReview, type ProductFormValues } from './validation'
 import { validateImageFile } from './imageValidation'
 
 const valid: ProductFormValues = {
@@ -33,5 +33,14 @@ describe('validateImageFile', () => {
     expect(validateImageFile({ type: 'image/jpeg', size: 1000 })).toBeNull()
     expect(validateImageFile({ type: 'application/pdf', size: 1000 })).toMatch(/Formato/)
     expect(validateImageFile({ type: 'image/png', size: 6 * 1024 * 1024 })).toMatch(/5 MB/)
+  })
+})
+
+describe('validateReview', () => {
+  it('exige puntuación de 1 a 5 y comentario de 3 a 500 caracteres', () => {
+    expect(validateReview({ rating: 5, comment: 'Muy bueno' })).toEqual({})
+    expect(Object.keys(validateReview({ rating: 0, comment: 'ok' })).sort()).toEqual(['comment', 'rating'])
+    expect(validateReview({ rating: 6, comment: 'Muy bueno' }).rating).toBeDefined()
+    expect(validateReview({ rating: 3, comment: 'x'.repeat(501) }).comment).toBeDefined()
   })
 })
