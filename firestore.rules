@@ -82,7 +82,7 @@ service cloud.firestore {
 
       // create: solo para uno mismo, siempre 'pending', con ítems y fechas del servidor.
       allow create: if isSignedIn()
-        && request.resource.data.keys().hasOnly(['userId', 'userEmail', 'items', 'total', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['userId', 'userEmail', 'items', 'productIds', 'total', 'status', 'createdAt', 'updatedAt'])
         && request.resource.data.keys().hasAll(['userId', 'userEmail', 'items', 'total', 'status', 'createdAt', 'updatedAt'])
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.userEmail == request.auth.token.email
@@ -90,6 +90,11 @@ service cloud.firestore {
         && request.resource.data.items is list
         && request.resource.data.items.size() > 0
         && request.resource.data.items.size() <= 50
+        // productIds (opcional, compatible con órdenes viejas): copia plana de los ids.
+        // La usan las reglas de reviews para verificar la compra.
+        && (!('productIds' in request.resource.data)
+          || (request.resource.data.productIds is list
+            && request.resource.data.productIds.size() == request.resource.data.items.size()))
         && request.resource.data.total is number
         && request.resource.data.total > 0
         && request.resource.data.createdAt == request.time
@@ -105,7 +110,47 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // reviews se agrega en la etapa de extra credits.
+    // ---------- products/{productId}/reviews/{reviewerId}: reseñas (extra credit 3) ----------
+    // El id del documento ES el uid del autor → una sola reseña por usuario y producto.
+    match /products/{productId}/reviews/{reviewerId} {
+      function isValidReview(data) {
+        return data.keys().hasOnly(['userId', 'userName', 'rating', 'comment', 'orderId', 'createdAt', 'updatedAt'])
+          && data.userId == reviewerId
+          && data.userName is string && data.userName.size() > 0 && data.userName.size() <= 60
+          && data.rating is int && data.rating >= 1 && data.rating <= 5
+          && data.comment is string && data.comment.size() >= 3 && data.comment.size() <= 500
+          && data.orderId is string;
+      }
+
+      // Prueba de compra: la orden indicada es del usuario, incluye el producto y no está cancelada.
+      function hasPurchased(orderId) {
+        let order = get(/databases/$(database)/documents/orders/$(orderId)).data;
+        return order.userId == request.auth.uid
+          && productId in order.productIds
+          && order.status != 'cancelled';
+      }
+
+      // Cualquiera puede leer reseñas y el promedio (también visitantes).
+      allow read: if true;
+
+      allow create: if isSignedIn()
+        && request.auth.uid == reviewerId
+        && isValidReview(request.resource.data)
+        && hasPurchased(request.resource.data.orderId)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      // El autor puede editar SOLO puntuación y comentario.
+      allow update: if isSignedIn()
+        && request.auth.uid == reviewerId
+        && isValidReview(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rating', 'comment', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+
+      // Borra el autor o el admin (moderación).
+      allow delete: if isSignedIn() && (request.auth.uid == reviewerId || isAdmin());
+    }
+
     // Cualquier otra ruta queda denegada por defecto.
   }
 }
